@@ -3,6 +3,21 @@
 Формат: [Keep a Changelog](https://keepachangelog.com/ru/1.0.0/).
 Версионирование: [Semantic Versioning](https://semver.org/lang/ru/).
 
+## [1.1.0] — 2026-12-11
+
+### Added
+
+- Greenfield workflow (`SKILL.md` §3.1): before the skill runs on a project
+  that does not exist yet, a spec is formed in dialogue with a regular agent
+  (stage −1: goal/users/non-goals, scenarios, constraints, acceptance
+  criteria, stack ADR), followed by a minimal scaffold (stage −0.5:
+  manifests, task runner, stubs). Phase A then uses the spec and scaffold
+  as sources and marks missing commands `unknown`.
+- `project-analysis.md`: greenfield source rules for stack, commands, and
+  work types.
+- New anti-pattern: running the skill before a spec exists, or forming the
+  spec inside a generated orchestration.
+
 ## [1.0.2] — 2026-12-11
 
 ### Fixed
