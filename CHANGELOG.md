@@ -3,6 +3,28 @@
 Формат: [Keep a Changelog](https://keepachangelog.com/ru/1.0.0/).
 Версионирование: [Semantic Versioning](https://semver.org/lang/ru/).
 
+## [1.0.1] — 2026-12-11
+
+### Fixed
+
+- Shell permission semantics documented: scanner checks every segment of a
+  compound command; patterns match segments, not the whole string. Dead
+  `cd … && …` prefixed patterns are now explicitly forbidden; use segment
+  patterns plus the `workdir` tool parameter.
+- Canonical project commands (e.g. task-runner targets) must either be
+  allowed with exact targets or replaced literally in role prompts; silent
+  substitution is forbidden.
+- Subagent prompts now fix the invocation form: one simple command per shell
+  call, no `cd &&`, `; echo EXIT`, pipes or redirections; a permission denial
+  means `blocked`, never a fabricated PASS.
+- Orchestrator prompt: pass commands verbatim, never dictate report
+  conclusions or session IDs, and only run in a fresh session created with
+  the orchestrator agent (no mid-session agent switch).
+- Smoke tests gain a mandatory positive shell reachability test; static audit
+  checks for dead `cd`-prefixed patterns and required allows.
+- Two new anti-patterns: shell deny-all without a command-form contract, and
+  starting the orchestrator by switching agents in an old session.
+
 ## [1.0.0] — 2026-12-11
 
 ### Added

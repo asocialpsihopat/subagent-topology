@@ -32,17 +32,18 @@ stack:
   docs_adr: []                # документация и ADR
 
 commands:
-  install:    { cmd: "", source: "", safety: "read-only | mutating | destructive | production", human_gate: false }
-  build:      { cmd: "", source: "", safety: "", human_gate: false }
-  lint:       { cmd: "", source: "", safety: "", human_gate: false }
-  format:     { cmd: "", source: "", safety: "", human_gate: false }
-  typecheck:  { cmd: "", source: "", safety: "", human_gate: false }
-  test:       { cmd: "", source: "", safety: "", human_gate: false }
-  verify:     { cmd: "", source: "", safety: "", human_gate: false }
-  run:        { cmd: "", source: "", safety: "", human_gate: false }
-  deploy:     { cmd: "", source: "", safety: "", human_gate: false }
-  check:      { cmd: "", source: "", safety: "", human_gate: false }
+  install:    { cmd: "", source: "", workdir: "", safety: "read-only | mutating | destructive | production", human_gate: false }
+  build:      { cmd: "", source: "", workdir: "", safety: "", human_gate: false }
+  lint:       { cmd: "", source: "", workdir: "", safety: "", human_gate: false }
+  format:     { cmd: "", source: "", workdir: "", safety: "", human_gate: false }
+  typecheck:  { cmd: "", source: "", workdir: "", safety: "", human_gate: false }
+  test:       { cmd: "", source: "", workdir: "", safety: "", human_gate: false }
+  verify:     { cmd: "", source: "", workdir: "", safety: "", human_gate: false }
+  run:        { cmd: "", source: "", workdir: "", safety: "", human_gate: false }
+  deploy:     { cmd: "", source: "", workdir: "", safety: "", human_gate: false }
+  check:      { cmd: "", source: "", workdir: "", safety: "", human_gate: false }
 
+# cmd — голая форма (один сегмент); каталог — workdir, не "cd ... && ...".
 risk_surface:
   production_targets: []      # production-окружения/хосты/сервисы
   destructive_commands: []    # команды, которые нельзя запускать агентам

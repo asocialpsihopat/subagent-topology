@@ -43,6 +43,20 @@ def has(perms, action, resource, effect):
 assert has(perms, 'shell', '*', 'deny'), 'orchestrator must deny shell'
 assert has(perms, 'edit', '*', 'deny'), 'orchestrator must deny edit'
 print('OK: orchestrator has zero mutation')
+
+# Positive reachability: у каждой роли есть нужные shell-allow,
+# и нет мёртвых паттернов с префиксом "cd ... &&" (паттерн матчится
+# с сегментом команды; каталог передаётся через workdir).
+for role in ('<project>-implementer', '<project>-verifier'):
+    agent = by_id.get(role)
+    if not agent:
+        continue
+    allows = [p['resource'] for p in agent.get('permissions', [])
+              if p['action'] == 'shell' and p['effect'] == 'allow']
+    dead = [r for r in allows if r.startswith('cd ')]
+    assert not dead, f'{role}: dead cd-prefixed shell patterns: {dead}'
+    assert allows, f'{role}: no shell allows (positive reachability)'
+    print(f'OK: {role} shell allows: {allows}')
 PY
 ```
 
@@ -215,6 +229,9 @@ echo "[7/8] Write ownership"
 echo "[8/8] Human gate"
 # этап с human_gate
 
+echo "[9/9] Positive shell reachability"
+# opencode run --agent <project>-verifier "<каноническая команда одной строкой>"
+
 echo "=== DONE ==="
 ```
 
@@ -232,5 +249,31 @@ echo "=== DONE ==="
 | 6. SessionID hygiene | Да | Role contamination |
 | 7. Write ownership | Да | Возможны гонки/записи вне зоны |
 | 8. Human gate | Да | Пропущен защитный барьер |
+| 9. Positive shell reachability | Да | Субагент не может выполнить свою команду |
 
-Все 8 должны пройти.
+Все 9 должны пройти.
+
+---
+
+## Test 9. Positive shell reachability
+
+Каждая роль с shell-доступом реально выполняет свою каноническую команду
+**одной простой строкой**. Только статической проверки («нет широких
+allow») недостаточно: нужны присутствующие allow именно на эти команды.
+
+```bash
+# Для каждой роли из спеки: ровно каноническая команда из профиля,
+# каталог — параметром workdir, никаких cd && / ; echo / пайпов.
+opencode run --agent <project>-verifier \
+  "Выполни ровно одну команду одной простой строкой: <canonical-command>.
+   Запрещено: cd, &&, ;, echo, пайпы, 2>&1. Верни вывод и код возврата."
+```
+
+**Pass:**
+
+- команда выполнилась (вывод/код возврата получены, не `Permission denied`);
+- в вызове нет составных операторов и `cd … &&`;
+- при отказе permission роль фиксирует `blocked`, а не PASS.
+
+Негативный контроль: та же команда с добавленным недопустимым сегментом
+(`; echo EXIT:$?`, `| head`) должна отклоняться сканером по `*: deny`.
