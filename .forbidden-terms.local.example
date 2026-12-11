@@ -1,0 +1,7 @@
+# Local-only list of terms that must not appear in the public repository.
+# This file is gitignored. Add one term per line, case-insensitive.
+# It is an extra check on top of the generic validation in scripts/validate.sh.
+#
+# Example:
+# my-private-project
+# internal-service-name
