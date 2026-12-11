@@ -3,6 +3,22 @@
 Формат: [Keep a Changelog](https://keepachangelog.com/ru/1.0.0/).
 Версионирование: [Semantic Versioning](https://semver.org/lang/ru/).
 
+## [1.0.2] — 2026-12-11
+
+### Fixed
+
+- Running server/TUI caches agent definitions; file edits are invisible until
+  `opencode reload` and never apply to an already-started session. Documented
+  in `opencode-v2-facts.md` §6; generation flow now mandates reload + a fresh
+  orchestrator session.
+- Subagent recovery rule: one denied command form does not mean "no shell";
+  retry the same check in bare allowlisted form before reporting `blocked`.
+  Contract restated at the top of the subagent prompt template.
+- Model smoke test gains an exact-form test: the candidate must execute one
+  verbatim simple command with `workdir`, no compounds; models that add
+  `; echo`/`| head` idioms fail the smoke test for the role.
+- New anti-pattern: agent edits not visible to a live session (stale cache).
+
 ## [1.0.1] — 2026-12-11
 
 ### Fixed
